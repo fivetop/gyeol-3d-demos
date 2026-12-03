@@ -1,6 +1,6 @@
 # Gyeol(결) 웹 3D 관제 데모
 
-브라우저에서 바로 움직여 보는 3D 관제 화면 13종입니다. 화면의 값·이름은 모두 시연용 가상 자료입니다.
+브라우저에서 바로 움직여 보는 3D 관제 화면 10종입니다. 화면의 값·이름은 모두 시연용 가상 자료입니다.
 
 | 데모 | 파일 |
 |---|---|
@@ -8,15 +8,12 @@
 | 도시 고가도로 교통 관제 | [demo/city-highway.html](demo/city-highway.html) |
 | 위성 지상국 안테나 관제 | [demo/antenna-ops.html](demo/antenna-ops.html) |
 | 6축 기계팔 | [demo/robot3d.html](demo/robot3d.html) |
-| 무료(CC0) 3D 모델 불러오기 | [demo/cc0-models.html](demo/cc0-models.html) |
 | 건물 에너지 관제 (BEMS) | [demo/sample-bems.html](demo/sample-bems.html) |
 | 전산실 랙 관제 | [demo/rack-ops.html](demo/rack-ops.html) |
 | 전산실 온도 관제 | [demo/sample-dcim.html](demo/sample-dcim.html) |
 | 스마트 시티 에너지 관제 | [demo/sample-city.html](demo/sample-city.html) |
 | 변전소 단선 결선도 | [demo/substation.html](demo/substation.html) |
 | 구리 광산 선광 운영판 | [demo/mine-ops.html](demo/mine-ops.html) |
-| 공장 생산 라인 (데이터 바인딩) | [demo/line-ops.html](demo/line-ops.html) |
-| 차트 대시보드 | [demo/chart-board.html](demo/chart-board.html) |
 
 ## 보는 법
 

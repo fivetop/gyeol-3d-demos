@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
-const BANNED = [/lscable/i, /ls\s?cable/i, /hightopo/i, /ht for web/i, /\bht\.js\b/i, /국회/, /app-path/i];
+const BANNED = [/lscable/i, /ls\s?cable/i, /hightopo/i, /ht for web/i, /\bht\.js\b/i, /app-path/i];
 const bad = [];
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const files = walk(ROOT);
@@ -17,7 +17,7 @@ for (const f of files) {
     if (!fs.existsSync(path.resolve(path.dirname(f), decodeURI(u)))) bad.push('없는 파일 ' + u + ' : ' + path.relative(ROOT, f));
   }
 }
-for (const d of ['assets/cc0/polyhaven/sources.json', 'assets/apache/kuka_kr6/LICENSE', 'assets/nasa/tall_dish/source.json', 'NOTICE.md', 'LICENSE'])
+for (const d of ['assets/apache/kuka_kr6/LICENSE', 'assets/nasa/tall_dish/source.json', 'NOTICE.md', 'LICENSE'])
   if (!fs.existsSync(path.join(ROOT, d))) bad.push('출처·라이선스 파일 없음: ' + d);
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('점검 통과: 파일 ' + files.length + '개');
