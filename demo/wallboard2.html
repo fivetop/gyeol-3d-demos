@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Gyeol 10단계 — 국회의사당 장비 관제 월보드 (10-6)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #06121D; color: #D8F3FF; font: 14px/1.5 'Malgun Gothic', sans-serif; overflow: hidden; }
+  /* 화면 틀은 #app: 크롬 확장 프로그램이 body 에 요소를 끼워 넣어도 칸 나누기가 흔들리지 않게 (8단계 편집기와 같은 이유, 대표 크롬 실제 사례) */
+  #app { position: fixed; inset: 0; display: grid; grid-template-rows: 58px minmax(0, 1fr); }
+  header { display: flex; align-items: center; gap: 22px; padding: 0 20px; border-bottom: 1px solid rgba(99,214,255,.25); background: linear-gradient(#0A1E2E, #06121D); }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+  .kpi { display: flex; gap: 10px; }
+  .kpi span { padding: 3px 12px; border-radius: 14px; border: 1px solid rgba(99,214,255,.35); font-size: 13px; }
+  .kpi b { font-size: 16px; margin-left: 4px; }
+  #clock { margin-left: auto; font: 18px Consolas, monospace; color: #9FDCFF; }
+  #src { font-size: 12px; color: #FFB74D; }
+  main { display: grid; grid-template-columns: 300px 1fr 360px; min-height: 0; }
+  .panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; background: rgba(8,24,38,.6); }
+  .panel.left { border-right: 1px solid rgba(99,214,255,.18); }
+  .panel.right { border-left: 1px solid rgba(99,214,255,.18); }
+  .card { border: 1px solid rgba(99,214,255,.2); border-radius: 6px; padding: 8px 10px; background: rgba(10,30,46,.7); display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; color: #9FDCFF; font-weight: normal; }
+  .floors div { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(99,214,255,.08); }
+  .floors i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .floors .v { margin-left: auto; font-family: Consolas, monospace; }
+  canvas { width: 100%; flex: 1; min-height: 0; display: block; }
+  #alarms { flex: 1; overflow: auto; font-size: 12.5px; }
+  #alarms div { padding: 3px 0; border-bottom: 1px solid rgba(99,214,255,.08); }
+  #alarms .t { color: #7FA9C2; font-family: Consolas, monospace; margin-right: 6px; }
+  #alarms div.dev { cursor: pointer; } #alarms div.dev:hover { background: rgba(99,214,255,.12); }
+  table.types { width: 100%; border-collapse: collapse; font-size: 13px; } table.types td, table.types th { padding: 3px 4px; text-align: right; border-bottom: 1px solid rgba(99,214,255,.08); font-weight: normal; }
+  table.types td:first-child, table.types th:first-child { text-align: left; } table.types th { color: #7FA9C2; }
+  .floors .d { font-size: 11px; margin-left: 6px; }
+  #stage { position: relative; min-width: 0; }
+  #ctl { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; gap: 6px; }
+  #ctl button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid rgba(99,214,255,.4); background: rgba(6,18,29,.8); color: #D8F3FF; border-radius: 3px; cursor: pointer; }
+  #ctl button.on { background: #00897B; border-color: #00897B; }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>국회의사당 장비 관제</h1>
+  <div class="kpi"><span>정상<b id="kN">-</b></span><span style="border-color:#FFC23D">주의<b id="kW">-</b></span><span style="border-color:#FF4040">경보<b id="kA">-</b></span><span>평균 온도<b id="kT">-</b></span><span>장비<b id="dAll">-</b></span><span style="border-color:#FFC23D">장비 주의<b id="dW">-</b></span><span style="border-color:#FF4040">장비 경보<b id="dA">-</b></span></div>
+  <div id="src"></div>
+  <div id="clock"></div>
+</header>
+<main>
+  <section class="panel left">
+    <div class="card"><h2>층별 상태</h2><div class="floors" id="floors"></div></div>
+    <div class="card" style="flex:1"><h2>층별 온도 (℃)</h2><canvas id="cBars"></canvas></div>
+  </section>
+  <section id="stage">
+    <div id="ctl"><button id="bSpin" class="on">자동 회전</button><button id="bExplode" class="on">층 펼치기</button><button id="bFront">정면</button><button id="bOnly">경보만 보기</button><button id="bAll">전체</button></div>
+  </section>
+  <section class="panel right">
+    <div class="card" style="flex:0.9"><h2>온도 추이 (최근 10분, 점선 = 경보 기준 31℃)</h2><canvas id="cLines"></canvas></div>
+    <div class="card"><h2>장비 현황 (종류별)</h2><table class="types" id="types"></table></div>
+    <div class="card" style="flex:1"><h2>경보·주의 장비 (누르면 그 장비로)</h2><div id="alarms"></div></div>
+  </section>
+</main>
+</div>
+<script src="../src/gyeol.js"></script>
+<script src="../src/gyeol-graph.js"></script>
+<script src="../src/gyeol-building.js"></script>
+<script src="../src/gyeol-assembly.js"></script>
+<script src="../src/gyeol-ops.js"></script>
+<script src="../src/gyeol-data.js"></script>
+<script src="../src/gyeol-live.js"></script>
+<script src="../src/gyeol-chart.js"></script>
+<script src="../src/gyeol-devices.js"></script>
+<script type="module">const b=new URLSearchParams(location.search),H=!1,l=e=>document.getElementById(e),f=gyeol.assembly,k=gyeol.ops,u=gyeol.live,R=gyeol.chart,F=gyeol.devices,q=e=>new Promise((o,t)=>{const i=document.createElement("script");i.src=e,i.onload=o,i.onerror=t,document.head.appendChild(i)});let y,n;{const e=await import("../src/gyeol-3d.js"),o=e.THREE;n=new e.Graph3dView(null,{hud:!1}),n.orbit.maxRadius=1e7,y={Node:gyeol.graph.Node,dm:n.dm(),view:n,setImage:(t,i)=>gyeol.graph.setImage(t,i),setModel:(t,i,v)=>{const p=new o.BufferGeometry;p.setAttribute("position",new o.Float32BufferAttribute(i.vs,3)),p.setAttribute("uv",new o.Float32BufferAttribute(i.uv,2)),p.setIndex(i.is),p.computeVertexNormals(),e.setShape3dModel(t,new o.Mesh(p,new o.MeshLambertMaterial({color:"#ffffff",map:v?e.getTexture(v):null})),{cube:!1,center:!1})}}}l("stage").appendChild(n.getView());const j=performance.now(),r=f.build(y,{}),G={ground:r.ground,assembly:r,lot:[],city:[],all:r.ground?[r.ground]:[]},x=k.on(y,G,{}),M=H?null:k.labelLayer(n),a=u.assemblyBoard(r,n,M),C=F.build(y,r),d=F.board(C,n,M);d.hover(),n.validate(),window.__wallLoadMs=+(performance.now()-j).toFixed(1),l("bOnly").onclick=()=>{d.setOnlyAlarm(!d.onlyAlarm),l("bOnly").classList.toggle("on",d.onlyAlarm)};let L=b.get("explode")!=="0";async function P(e){L=e,l("bExplode").classList.toggle("on",e),e||a.paint(!1),await f.explode(n,r,e,600),a.paint(e),await f.view(n,r,"bird",600)}await f.view(n,r,"bird",0),L&&(await f.explode(n,r,!0,0),a.paint(!0),await f.view(n,r,"bird",0)),l("bExplode").onclick=()=>P(!L),l("bFront").onclick=()=>{w(!1),f.view(n,r,"front",800)};let h=null,g=0;function w(e){h&&(h.stop(),h=null),e&&(h=u.autoRotate(n,5)),l("bSpin").classList.toggle("on",!!h)}l("bSpin").onclick=()=>w(!h),n.getView().addEventListener("pointerdown",()=>{w(!1),clearTimeout(g),g=setTimeout(()=>w(!0),2e4)}),w(b.get("spin")!=="0");const T=6e5,m={},I=["#4FC3F7","#81C784","#BA68C8","#FFD54F","#FF8A65","#90CAF9"];a.ids.forEach(e=>{m[e]=[]});const O=b.get("src")||"sim";if(O==="sim")for(let e=Date.now()-T;e<Date.now();e+=3e3)u.simulate(a.ids,e).items.forEach(o=>m[o.id].push([e,o.value]));l("src").textContent=O==="sim"?"가상 자료 (시연용 — 실제 관제 자료 아님)":"";const E=[],_={};function K(e){const o=e.time?new Date(e.time).getTime():Date.now();if(a.update(e),d.update(e),e.items.forEach(t=>{if(t.id.indexOf("assembly/")!==0)return;if(m[t.id]&&t.value!=null)for(m[t.id].push([o,t.value]);m[t.id].length&&m[t.id][0][0]<o-T-5e3;)m[t.id].shift();const i=u.norm(t.status);i!=="정상"&&_[t.id]!==i&&E.unshift({t:o,id:t.id,st:i,text:t.text||""}),_[t.id]=i}),E.length=Math.min(E.length,40),x.labels&&x.domeLabel){const t=a.worst();x.labels.set(x.domeLabel,"국회의사당"+(t!=="정상"?" · "+t:""),t!=="정상"?u.COLORS[t]:null)}N()}function N(){const e=a.ids.slice().reverse(),o={정상:0,주의:0,경보:0};let t=0,i=0;a.ids.forEach(s=>{o[a.floors[s]||"정상"]++;const c=(a.info[s]||{}).value;c!=null&&(t+=c,i++)}),l("kN").textContent=o.정상,l("kW").textContent=o.주의,l("kA").textContent=o.경보,l("kT").textContent=i?(t/i).toFixed(1)+"℃":"-";const v=d.counts();let p=0,D=0;Object.values(v.byType).forEach(s=>{p+=s.주의,D+=s.경보}),l("dAll").textContent=C.length.toLocaleString(),l("dW").textContent=p,l("dA").textContent=D,l("floors").innerHTML=e.map(s=>{const c=a.floors[s]||"정상",S=a.info[s]||{},B=s.split("/")[1],$=v.byFloor[B]||{주의:0,경보:0};return`<div><i style="background:${u.COLORS[c]}"></i>${s.split("/")[1]}<span style="color:${c==="정상"?"#9FC7DD":u.COLORS[c]}">${c}</span><span class="d" style="color:#FF8080">${$.경보?"장비경보 "+$.경보:""}</span><span class="v">${S.value!=null?S.value+"℃":"-"}</span></div>`}).join(""),l("types").innerHTML='<tr><th>종류</th><th>정상</th><th style="color:#FFC23D">주의</th><th style="color:#FF4040">경보</th></tr>'+Object.keys(F.TYPES).map(s=>{const c=v.byType[s]||{정상:0,주의:0,경보:0};return`<tr><td>${s}</td><td>${c.정상}</td><td style="color:#FFC23D">${c.주의||""}</td><td style="color:#FF4040">${c.경보||""}</td></tr>`}).join(""),R.bars(l("cBars"),e.map(s=>({label:s.split("/")[1],value:(a.info[s]||{}).value,color:u.COLORS[a.floors[s]||"정상"]})),{min:15,max:36,unit:"℃"}),R.lines(l("cLines"),a.ids.map((s,c)=>({name:s,color:I[c%I.length],points:m[s]})),{span:T,unit:"℃",limit:31});const A=d.alarms();l("alarms").innerHTML=A.slice(0,60).map(s=>`<div class="dev" data-id="${s.id}"><b style="color:${u.COLORS[s.status]}">${s.status}</b> ${s.name} <span style="color:#9FC7DD">${s.text||""}</span></div>`).join("")+(A.length>60?`<div style="color:#7FA9C2">… 외 ${A.length-60}개</div>`:"")||'<div style="color:#7FA9C2">(없음)</div>'}const z=F.simulator(C);u.connect({type:O,url:b.get("url")||"/api/live/assembly",interval:3e3,ids:a.ids,gen:e=>{const o=u.simulate(a.ids,e);return o.items=o.items.concat(z(e)),o}},K,e=>{O!=="sim"&&(l("src").textContent=e)}),addEventListener("resize",N);async function W(e){w(!1),clearTimeout(g);const o=r.floors.findIndex(t=>t.name===e.floor);await f.showFloor(n,r,o,0),a.paint(!0),d.setFloorOnly(e.floor),await d.focus(n,e),g=setTimeout(V,3e4)}async function V(){d.setFloorOnly(null),d.select(null),await f.view(n,r,"bird",700),a.paint(L),w(!0)}l("alarms").onclick=e=>{const o=e.target.closest(".dev");if(!o)return;const t=d.byId[o.dataset.id];t&&W(t)},l("bAll").onclick=()=>{clearTimeout(g),V()},setInterval(()=>{l("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1})},1e3),l("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1}),window.__wall={h:r,view:n,board:a,hist:m,alarms:E,devices:C,dboard:d,E:y},window.__wallReady=!0;
+</script>
+<a href="../index.html" style="position:fixed;left:10px;bottom:28px;z-index:20;font:12px 'Malgun Gothic',sans-serif;color:#9FD8FF;background:rgba(6,20,41,.8);padding:3px 10px;border:1px solid #2F5F8F;border-radius:4px;text-decoration:none">← 데모 목록</a>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Gyeol 10단계 — 국회의사당 통합 관제 월보드 (10-5)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #06121D; color: #D8F3FF; font: 14px/1.5 'Malgun Gothic', sans-serif; overflow: hidden; }
+  /* 화면 틀은 #app: 크롬 확장 프로그램이 body 에 요소를 끼워 넣어도 칸 나누기가 흔들리지 않게 (8단계 편집기와 같은 이유, 대표 크롬 실제 사례) */
+  #app { position: fixed; inset: 0; display: grid; grid-template-rows: 58px minmax(0, 1fr); }
+  header { display: flex; align-items: center; gap: 22px; padding: 0 20px; border-bottom: 1px solid rgba(99,214,255,.25); background: linear-gradient(#0A1E2E, #06121D); }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+  .kpi { display: flex; gap: 10px; }
+  .kpi span { padding: 3px 12px; border-radius: 14px; border: 1px solid rgba(99,214,255,.35); font-size: 13px; }
+  .kpi b { font-size: 16px; margin-left: 4px; }
+  #clock { margin-left: auto; font: 18px Consolas, monospace; color: #9FDCFF; }
+  #src { font-size: 12px; color: #FFB74D; }
+  main { display: grid; grid-template-columns: 300px 1fr 360px; min-height: 0; }
+  .panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; background: rgba(8,24,38,.6); }
+  .panel.left { border-right: 1px solid rgba(99,214,255,.18); }
+  .panel.right { border-left: 1px solid rgba(99,214,255,.18); }
+  .card { border: 1px solid rgba(99,214,255,.2); border-radius: 6px; padding: 8px 10px; background: rgba(10,30,46,.7); display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; color: #9FDCFF; font-weight: normal; }
+  .floors div { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(99,214,255,.08); }
+  .floors i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .floors .v { margin-left: auto; font-family: Consolas, monospace; }
+  canvas { width: 100%; flex: 1; min-height: 0; display: block; }
+  #alarms { flex: 1; overflow: auto; font-size: 12.5px; }
+  #alarms div { padding: 3px 0; border-bottom: 1px solid rgba(99,214,255,.08); }
+  #alarms .t { color: #7FA9C2; font-family: Consolas, monospace; margin-right: 6px; }
+  #stage { position: relative; min-width: 0; }
+  #ctl { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; gap: 6px; }
+  #ctl button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid rgba(99,214,255,.4); background: rgba(6,18,29,.8); color: #D8F3FF; border-radius: 3px; cursor: pointer; }
+  #ctl button.on { background: #00897B; border-color: #00897B; }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>국회의사당 통합 관제</h1>
+  <div class="kpi"><span>정상<b id="kN">-</b></span><span style="border-color:#FFC23D">주의<b id="kW">-</b></span><span style="border-color:#FF4040">경보<b id="kA">-</b></span><span>평균 온도<b id="kT">-</b></span></div>
+  <div id="src"></div>
+  <div id="clock"></div>
+</header>
+<main>
+  <section class="panel left">
+    <div class="card"><h2>층별 상태</h2><div class="floors" id="floors"></div></div>
+    <div class="card" style="flex:1"><h2>층별 온도 (℃)</h2><canvas id="cBars"></canvas></div>
+  </section>
+  <section id="stage">
+    <div id="ctl"><button id="bSpin" class="on">자동 회전</button><button id="bExplode" class="on">층 펼치기</button><button id="bFront">정면</button></div>
+  </section>
+  <section class="panel right">
+    <div class="card" style="flex:1.2"><h2>온도 추이 (최근 10분, 점선 = 경보 기준 31℃)</h2><canvas id="cLines"></canvas></div>
+    <div class="card" style="flex:1"><h2>경보·주의 기록</h2><div id="alarms"></div></div>
+  </section>
+</main>
+</div>
+<script src="../src/gyeol.js"></script>
+<script src="../src/gyeol-graph.js"></script>
+<script src="../src/gyeol-building.js"></script>
+<script src="../src/gyeol-assembly.js"></script>
+<script src="../src/gyeol-ops.js"></script>
+<script src="../src/gyeol-data.js"></script>
+<script src="../src/gyeol-live.js"></script>
+<script src="../src/gyeol-chart.js"></script>
+<script type="module">const v=new URLSearchParams(location.search),k=!1,l=e=>document.getElementById(e),p=gyeol.assembly,C=gyeol.ops,c=gyeol.live,E=gyeol.chart,M=e=>new Promise((o,t)=>{const n=document.createElement("script");n.src=e,n.onload=o,n.onerror=t,document.head.appendChild(n)});let b,a;{const e=await import("../src/gyeol-3d.js"),o=e.THREE;a=new e.Graph3dView(null,{hud:!1}),a.orbit.maxRadius=1e7,b={Node:gyeol.graph.Node,dm:a.dm(),view:a,setImage:(t,n)=>gyeol.graph.setImage(t,n),setModel:(t,n,s)=>{const r=new o.BufferGeometry;r.setAttribute("position",new o.Float32BufferAttribute(n.vs,3)),r.setAttribute("uv",new o.Float32BufferAttribute(n.uv,2)),r.setIndex(n.is),r.computeVertexNormals(),e.setShape3dModel(t,new o.Mesh(r,new o.MeshLambertMaterial({color:"#ffffff",map:s?e.getTexture(s):null})),{cube:!1,center:!1})}}}l("stage").appendChild(a.getView());const d=p.build(b,{}),D={ground:d.ground,assembly:d,lot:[],city:[],all:d.ground?[d.ground]:[]},g=C.on(b,D,{}),i=c.assemblyBoard(d,a,k?null:C.labelLayer(a));let y=v.get("explode")!=="0";async function T(e){y=e,l("bExplode").classList.toggle("on",e),e||i.paint(!1),await p.explode(a,d,e,600),i.paint(e),await p.view(a,d,"bird",600)}await p.view(a,d,"bird",0),y&&(await p.explode(a,d,!0,0),i.paint(!0),await p.view(a,d,"bird",0)),l("bExplode").onclick=()=>T(!y),l("bFront").onclick=()=>{m(!1),p.view(a,d,"front",800)};let f=null,F=0;function m(e){f&&(f.stop(),f=null),e&&(f=c.autoRotate(a,5)),l("bSpin").classList.toggle("on",!!f)}l("bSpin").onclick=()=>m(!f),a.getView().addEventListener("pointerdown",()=>{m(!1),clearTimeout(F),F=setTimeout(()=>m(!0),2e4)}),m(v.get("spin")!=="0");const x=6e5,u={},R=["#4FC3F7","#81C784","#BA68C8","#FFD54F","#FF8A65","#90CAF9"];i.ids.forEach(e=>{u[e]=[]});const h=v.get("src")||"sim";if(h==="sim")for(let e=Date.now()-x;e<Date.now();e+=3e3)c.simulate(i.ids,e).items.forEach(o=>u[o.id].push([e,o.value]));l("src").textContent=h==="sim"?"가상 자료 (시연용 — 실제 관제 자료 아님)":"";const w=[],S={};function A(e){const o=e.time?new Date(e.time).getTime():Date.now();if(i.update(e),e.items.forEach(t=>{if(u[t.id]&&t.value!=null)for(u[t.id].push([o,t.value]);u[t.id].length&&u[t.id][0][0]<o-x-5e3;)u[t.id].shift();const n=c.norm(t.status);n!=="정상"&&S[t.id]!==n&&w.unshift({t:o,id:t.id,st:n,text:t.text||""}),S[t.id]=n}),w.length=Math.min(w.length,40),g.labels&&g.domeLabel){const t=i.worst();g.labels.set(g.domeLabel,"국회의사당"+(t!=="정상"?" · "+t:""),t!=="정상"?c.COLORS[t]:null)}O()}function O(){const e=i.ids.slice().reverse(),o={정상:0,주의:0,경보:0};let t=0,n=0;i.ids.forEach(s=>{o[i.floors[s]||"정상"]++;const r=(i.info[s]||{}).value;r!=null&&(t+=r,n++)}),l("kN").textContent=o.정상,l("kW").textContent=o.주의,l("kA").textContent=o.경보,l("kT").textContent=n?(t/n).toFixed(1)+"℃":"-",l("floors").innerHTML=e.map(s=>{const r=i.floors[s]||"정상",L=i.info[s]||{};return`<div><i style="background:${c.COLORS[r]}"></i>${s.split("/")[1]}<span style="color:${r==="정상"?"#9FC7DD":c.COLORS[r]}">${r}</span><span class="v">${L.value!=null?L.value+"℃":"-"}</span></div>`}).join(""),E.bars(l("cBars"),e.map(s=>({label:s.split("/")[1],value:(i.info[s]||{}).value,color:c.COLORS[i.floors[s]||"정상"]})),{min:15,max:36,unit:"℃"}),E.lines(l("cLines"),i.ids.map((s,r)=>({name:s,color:R[r%R.length],points:u[s]})),{span:x,unit:"℃",limit:31}),l("alarms").innerHTML=w.map(s=>`<div><span class="t">${new Date(s.t).toLocaleTimeString("ko-KR",{hour12:!1})}</span><b style="color:${c.COLORS[s.st]}">${s.st}</b> ${s.text||s.id.split("/")[1]}</div>`).join("")||'<div style="color:#7FA9C2">(없음)</div>'}c.connect({type:h,url:v.get("url")||"/api/live/assembly",interval:3e3,ids:i.ids},A,e=>{h!=="sim"&&(l("src").textContent=e)}),addEventListener("resize",O),setInterval(()=>{l("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1})},1e3),l("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1}),window.__wall={h:d,view:a,board:i,hist:u,alarms:w},window.__wallReady=!0;
+</script>
+<a href="../index.html" style="position:fixed;left:10px;bottom:28px;z-index:20;font:12px 'Malgun Gothic',sans-serif;color:#9FD8FF;background:rgba(6,20,41,.8);padding:3px 10px;border:1px solid #2F5F8F;border-radius:4px;text-decoration:none">← 데모 목록</a>
+</body>
+</html>

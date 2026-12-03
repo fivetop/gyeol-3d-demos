@@ -1,9 +1,11 @@
 # Gyeol(결) 웹 3D 관제 데모
 
-브라우저에서 바로 움직여 보는 3D 관제 화면 10종입니다. 화면의 값·이름은 모두 시연용 가상 자료입니다.
+브라우저에서 바로 움직여 보는 3D 관제 화면 12종입니다. 화면의 값·이름은 모두 시연용 가상 자료입니다.
 
 | 데모 | 파일 |
 |---|---|
+| 국회의사당 통합 관제 월보드 | [demo/wallboard.html](demo/wallboard.html) |
+| 국회의사당 장비 2,000개 관제 월보드 | [demo/wallboard2.html](demo/wallboard2.html) |
 | 제철 공장 생산·안전 관제 | [demo/factory-ops.html](demo/factory-ops.html) |
 | 도시 고가도로 교통 관제 | [demo/city-highway.html](demo/city-highway.html) |
 | 위성 지상국 안테나 관제 | [demo/antenna-ops.html](demo/antenna-ops.html) |
