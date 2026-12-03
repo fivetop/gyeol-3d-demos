@@ -11,7 +11,7 @@
 | 건물 에너지 관제 (BEMS) | [demo/sample-bems.html](demo/sample-bems.html) |
 | 전산실 랙 관제 | [demo/rack-ops.html](demo/rack-ops.html) |
 | 전산실 온도 관제 | [demo/sample-dcim.html](demo/sample-dcim.html) |
-| 스마트 시티 에너지 관제 | [demo/sample-city.html](demo/sample-city.html) |
+| 스마트 시티 에너지 관제 (여의도·국회의사당) | [demo/sample-city.html](demo/sample-city.html) |
 | 변전소 단선 결선도 | [demo/substation.html](demo/substation.html) |
 | 구리 광산 선광 운영판 | [demo/mine-ops.html](demo/mine-ops.html) |
 
