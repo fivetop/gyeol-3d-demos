@@ -1,0 +1,7 @@
+three.js 0.187.0 (MIT) — npm 패키지 three@0.187.0 의 build/ 파일 원본 그대로
+받은 날: 2026-11-26
+npm 무결성: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==
+
+추가(2026-11-26): examples/jsm/loaders/OBJLoader.js, MTLLoader.js — import 경로만 'three' → './three.module.js' 로 바꿈 (내부망에서 importmap 없이 쓰기 위함)
+
+추가(2026-11-30): examples/jsm/exporters/GLTFExporter.js (10단계 3D 파일 저장) — 같은 npm 묶음(무결성 위와 같음 확인)에서 꺼냄, import 경로만 'three' → './three.module.js'

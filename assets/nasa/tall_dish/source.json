@@ -1,0 +1,11 @@
+{
+  "name": "Tall Dish",
+  "files": ["dish.glb", "post.glb", "turntable.glb"],
+  "source": "NASA 3D Resources (github.com/nasa/NASA-3D-Resources, '3D Models/Tall Dish')",
+  "site": "https://nasa3d.arc.nasa.gov",
+  "license": "NASA media usage guidelines: not subject to copyright in the US; acknowledge NASA as the source; must not imply NASA endorsement; NASA insignia/logotype not used",
+  "guidelines": "https://www.nasa.gov/nasa-brand-center/images-and-media",
+  "checked": "2026-12-03",
+  "credit": "3D model: NASA",
+  "notes": "Files renamed from 'Tall Dish (dish|post|turntable).glb'. Units appear to be cm (dish diameter about 9.2 m, estimate). turntable.glb has a different scale and is not used in the demo."
+}

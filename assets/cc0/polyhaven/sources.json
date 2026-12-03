@@ -1,0 +1,113 @@
+[
+ {
+  "name": "Power Box 01",
+  "id": "power_box_01",
+  "page": "https://polyhaven.com/a/power_box_01",
+  "authors": [
+   "Rico Cilliers",
+   "Yann Kervran"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "power_box_01_1k.gltf",
+  "bytes": 2725643
+ },
+ {
+  "name": "Utility Box 01",
+  "id": "utility_box_01",
+  "page": "https://polyhaven.com/a/utility_box_01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "utility_box_01_1k.gltf",
+  "bytes": 1977061
+ },
+ {
+  "name": "Portable Generator",
+  "id": "portable_generator",
+  "page": "https://polyhaven.com/a/portable_generator",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "portable_generator_1k.gltf",
+  "bytes": 3434440
+ },
+ {
+  "name": "Modular Industrial Pipes 01",
+  "id": "modular_industrial_pipes_01",
+  "page": "https://polyhaven.com/a/modular_industrial_pipes_01",
+  "authors": [
+   "Jorge Camacho"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "modular_industrial_pipes_01_1k.gltf",
+  "bytes": 4823938
+ },
+ {
+  "name": "Barrel_01",
+  "id": "Barrel_01",
+  "page": "https://polyhaven.com/a/Barrel_01",
+  "authors": [
+   "Jorge Camacho"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "Barrel_01_1k.gltf",
+  "bytes": 692947
+ },
+ {
+  "name": "Korean Fire Extinguisher 01",
+  "id": "korean_fire_extinguisher_01",
+  "page": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+  "authors": [
+   "UM JOORIN"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "korean_fire_extinguisher_01_1k.gltf",
+  "bytes": 1618310
+ },
+ {
+  "name": "Fire Alarm",
+  "id": "fire_alarm",
+  "page": "https://polyhaven.com/a/fire_alarm",
+  "authors": [
+   "Slinc"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "fire_alarm_1k.gltf",
+  "bytes": 1949606
+ },
+ {
+  "name": "Tool Cart",
+  "id": "tool_cart",
+  "page": "https://polyhaven.com/a/tool_cart",
+  "authors": [
+   "Savva Zakharov"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "tool_cart_1k.gltf",
+  "bytes": 3172460
+ },
+ {
+  "name": "Flood Lights",
+  "id": "flood_lights",
+  "page": "https://polyhaven.com/a/flood_lights",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "flood_lights_1k.gltf",
+  "bytes": 6883186
+ },
+ {
+  "name": "Street Lamp 01",
+  "id": "street_lamp_01",
+  "page": "https://polyhaven.com/a/street_lamp_01",
+  "authors": [
+   "Josh Dean"
+  ],
+  "license": "CC0 1.0 (https://polyhaven.com/license)",
+  "file": "street_lamp_01_1k.gltf",
+  "bytes": 2166163
+ }
+]

@@ -1,0 +1,11 @@
+{
+ "name": "Tool Cart",
+ "id": "tool_cart",
+ "page": "https://polyhaven.com/a/tool_cart",
+ "authors": [
+  "Savva Zakharov"
+ ],
+ "license": "CC0 1.0 (https://polyhaven.com/license)",
+ "file": "tool_cart_1k.gltf",
+ "bytes": 3172460
+}

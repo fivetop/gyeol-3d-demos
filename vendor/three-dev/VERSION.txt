@@ -1,0 +1,5 @@
+three.js 0.187.0 (MIT) — examples/jsm 의 GLTFLoader.js, utils/BufferGeometryUtils.js, utils/SkeletonUtils.js
+받은 날: 2026-11-30 (npm three@0.187.0 묶음, 무결성은 ../three/VERSION.txt 와 같음 확인)
+import 경로만 'three' → '../three/three.module.js', '../utils/' → './' 로 바꿈
+개발·확인용(demo/glb-view.html). install-to-app.py 가 앱에 복사하지 않음
+ColladaLoader.js, TGALoader.js, collada/ColladaParser.js, collada/ColladaComposer.js 추가 (2026-12-03, jsDelivr npm three@0.187.0, import 경로만 같은 방식으로 바꿈). 3D 기계팔 시험(demo, assets/apache/kuka_kr6)용

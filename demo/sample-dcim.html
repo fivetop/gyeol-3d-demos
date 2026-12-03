@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Gyeol 10-7 샘플 — 전산실 온도 관제</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #06121D; color: #D8F3FF; font: 14px/1.5 'Malgun Gothic', sans-serif; overflow: hidden; }
+  #app { position: fixed; inset: 0; display: grid; grid-template-rows: 58px minmax(0, 1fr); }
+  header { display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid rgba(99,214,255,.25); background: linear-gradient(#0A1E2E, #06121D); }
+  header h1 { font-size: 20px; margin: 0; }
+  .kpi { display: flex; gap: 10px; } .kpi span { padding: 3px 12px; border-radius: 14px; border: 1px solid rgba(99,214,255,.35); font-size: 13px; } .kpi b { font-size: 16px; margin-left: 4px; }
+  #src { font-size: 12px; color: #FFB74D; } #clock { margin-left: auto; font: 18px Consolas, monospace; color: #9FDCFF; }
+  main { display: grid; grid-template-columns: 300px minmax(0, 1fr) 340px; min-height: 0; }
+  .panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; background: rgba(8,24,38,.6); }
+  .card { border: 1px solid rgba(99,214,255,.2); border-radius: 6px; padding: 8px 10px; background: rgba(10,30,46,.7); display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; color: #9FDCFF; font-weight: normal; }
+  .grad { height: 12px; border-radius: 3px; background: linear-gradient(90deg, #2D7DD2, #2EC4B6, #7BD389, #E9D758, #F39237, #E4572E); }
+  .scale { display: flex; justify-content: space-between; font-size: 11px; color: #9FC7DD; }
+  .hot div { display: flex; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(99,214,255,.08); font-size: 13px; } .hot .v { margin-left: auto; font-family: Consolas, monospace; }
+  canvas { width: 100%; flex: 1; min-height: 0; display: block; }
+  #stage { position: relative; min-width: 0; }
+  #ctl { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; gap: 6px; }
+  #ctl button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid rgba(99,214,255,.4); background: rgba(6,18,29,.8); color: #D8F3FF; border-radius: 3px; cursor: pointer; }
+  #ctl button.on { background: #00897B; border-color: #00897B; }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>전산실 온도 관제 <span style="font-size:13px;color:#7FA9C2">· 데이터센터 A동 3층 (가상)</span></h1>
+  <div class="kpi"><span>랙<b id="kN">-</b></span><span>평균<b id="kA">-</b></span><span style="border-color:#F39237">최고<b id="kM">-</b></span><span style="border-color:#E4572E">32℃ 이상<b id="kH">-</b></span></div>
+  <div id="src">가상 온도 자료 (시연용) · 랙 모델은 기존 관제 앱 자산</div>
+  <div id="clock"></div>
+</header>
+<main>
+  <section class="panel">
+    <div class="card"><h2>랙 흡기 온도 색</h2><div class="grad"></div><div class="scale"><span>20℃</span><span>25</span><span>30</span><span>35℃+</span></div></div>
+    <div class="card" style="flex:1"><h2>온도 구간별 랙 수</h2><canvas id="cBars"></canvas></div>
+  </section>
+  <section id="stage"><div id="ctl"><button id="bSpin" class="on">자동 회전</button><button id="bTop">위에서</button><button id="bBird">조감</button></div></section>
+  <section class="panel">
+    <div class="card"><h2>핫스팟 (온도 상위 랙)</h2><div class="hot" id="hot"></div></div>
+    <div class="card" style="flex:1"><h2>평균·최고 온도 추이 (최근 10분)</h2><canvas id="cLine"></canvas></div>
+  </section>
+</main>
+</div>
+<script src="../src/gyeol.js"></script>
+<script src="../src/gyeol-graph.js"></script>
+<script src="../src/gyeol-building.js"></script>
+<script src="../src/gyeol-ops.js"></script>
+<script src="../src/gyeol-live.js"></script>
+<script src="../src/gyeol-chart.js"></script>
+<script src="../demo/rack3d-common.js"></script>
+<script type="module">const L=new URLSearchParams(location.search),C=!1,i=e=>document.getElementById(e),j=gyeol.ops,A=gyeol.live,R=gyeol.chart,f=window.Rack3dScene,P=e=>new Promise((a,t)=>{const o=document.createElement("script");o.src=e,o.onload=a,o.onerror=t,document.head.appendChild(o)});let r,l;{const e=await import("../src/gyeol-3d.js");l=new e.Graph3dView(null,{hud:!1}),l.orbit.maxRadius=1e7,r={Node:gyeol.graph.Node,dm:l.dm(),view:l,setImage:(a,t)=>gyeol.graph.setImage(a,t),loadObj:e.loadObj}}i("stage").appendChild(l.getView()),f.registerImages(r),await f.loadModels(r);const v=12,b=20,k=650,O=2400,x=42,y=x*22.225,V=performance.now(),d=[];for(let e=0;e<v;e++)for(let a=0;a<b;a++){const t=(a-(b-1)/2)*k,o=(e-(v-1)/2)*O+(e%2?-350:350),n=f.buildRack(r,t,o,x,f.sampleDevices(x),{y:y+200,opaque:!0,fans:0,ledMax:4,name:`R-${String(e+1).padStart(2,"0")}${String(a+1).padStart(2,"0")}`});e%2&&n.rack.setRotationY(Math.PI);const s=new r.Node;s.s({"all.color":"#2EC4B6","3d.movable":!1,"3d.selectable":!1}),s.s3(600,40,600),s.p3(t,y*2+330,o),r.dm.add(s),d.push({n:n.rack,cap:s,name:n.rack.a("name"),x:t,z:o,r:e,c:a,t:22})}const m=new r.Node;m.s({"all.color":"#0B1A28","3d.selectable":!1,"3d.movable":!1}),m.s3(b*k+8e3,100,v*O+8e3),m.p3(0,-50,0),m.a({kind:"ground",name:"바닥"}),r.dm.add(m),j.on(r,{ground:m,assembly:null,lot:[],city:[],all:[m]},{labels:!1}),l.setOutline&&l.setOutline(null),l.setTheme&&l.setTheme({background:"#06121D",hemi:["#CFE8FF","#0A1622",1.3],sun:["#FFFFFF",.9],fog:null});const g=[[45,125,210],[46,196,182],[123,211,137],[233,215,88],[243,146,55],[228,87,46]];function N(e){const a=Math.max(0,Math.min(1,(e-20)/15))*(g.length-1),t=Math.min(g.length-2,Math.floor(a)),o=a-t;return"#"+g[t].map((s,u)=>Math.round(s+(g[t+1][u]-s)*o)).map(s=>s.toString(16).padStart(2,"0")).join("")}function I(e){const a=e/1e3,t=[[Math.sin(a/70)*5e3,Math.cos(a/90)*9e3,12],[-5500+Math.cos(a/50)*2e3,6e3,9],[4e3,-1e4+Math.sin(a/40)*3e3,8]];return d.map((o,n)=>{let s=21.5+(o.r%2?1.2:0)+.6*Math.sin(a/13+n);return t.forEach(([u,$,z])=>{const B=z*.85,T=((o.x-u)/3500)**2+((o.z-$)/4500)**2;s+=B*Math.exp(-T)}),Math.round(s*10)/10})}const w=C||L.get("labels")==="0"?null:j.labelLayer(l);let F=[];function E(e){I(e).forEach((t,o)=>{const n=d[o];n.t=t;const s=N(t);n.n.s("shape3d.blend",s),n.cap.s("all.color",s)}),F.forEach(t=>r.dm.remove(t)),F=[],w&&w.clear();const a=[];d.slice().sort((t,o)=>o.t-t.t).forEach(t=>{a.length<4&&a.every(o=>Math.hypot(o.x-t.x,o.z-t.z)>4e3)&&a.push(t)}),a.forEach(t=>{const o=new r.Node;o.s({shape3d:"cylinder","shape3d.color":"#FF5A3C","shape3d.transparent":!0,"shape3d.opacity":.45,"3d.movable":!1,"3d.selectable":!1}),o.s3(900,2600,900),o.p3(t.x,y*2+1700,t.z),r.dm.add(o),F.push(o),w&&w.add(o,`${t.name} · ${t.t.toFixed(1)}℃`,"#FF5A3C")})}E(Date.now()),l.validate&&l.validate(),window.__dcimLoadMs=+(performance.now()-V).toFixed(1);const c={avg:[],max:[]},G=[["~22℃",0,22,"#2D7DD2"],["22~26",22,26,"#2EC4B6"],["26~30",26,30,"#E9D758"],["30~33",30,33,"#F39237"],["33℃~",33,99,"#E4572E"]];function M(e){const a=d.map(n=>n.t),t=a.reduce((n,s)=>n+s,0)/a.length,o=Math.max(...a);i("kN").textContent=d.length,i("kA").textContent=t.toFixed(1)+"℃",i("kM").textContent=o.toFixed(1)+"℃",i("kH").textContent=a.filter(n=>n>=32).length,R.bars(i("cBars"),G.map(n=>({label:n[0],value:a.filter(s=>s>=n[1]&&s<n[2]).length,color:n[3]})),{min:0,max:d.length*.6,padL:50}),i("hot").innerHTML=d.slice().sort((n,s)=>s.t-n.t).slice(0,8).map(n=>`<div><span style="color:${N(n.t)}">■</span>${n.name}<span class="v">${n.t.toFixed(1)}℃</span></div>`).join(""),c.avg.push([e,+t.toFixed(2)]),c.max.push([e,o]),["avg","max"].forEach(n=>{for(;c[n].length>220;)c[n].shift()}),R.lines(i("cLine"),[{name:"평균",color:"#63D6FF",points:c.avg},{name:"최고",color:"#E4572E",points:c.max}],{span:6e5,unit:"℃",limit:32,min:18,max:40})}for(let e=Date.now()-6e5;e<Date.now();e+=5e3){const a=I(e);c.avg.push([e,a.reduce((t,o)=>t+o,0)/a.length]),c.max.push([e,Math.max(...a)])}M(Date.now()),setInterval(()=>{const e=Date.now();E(e),M(e)},3e3),addEventListener("resize",()=>M(Date.now())),setInterval(()=>{i("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1})},1e3);const D=gyeol.building.fly,S={bird:[[0,0,0],[17e3,19e3,26e3]],top:[[0,0,0],[0,38e3,200]]};i("bBird").onclick=()=>{h(!1),D(l,...S.bird,800)},i("bTop").onclick=()=>{h(!1),D(l,...S.top,800)},await D(l,...S.bird,0);let p=null,_=0;function h(e){p&&(p.stop(),p=null),e&&(p=A.autoRotate(l,4)),i("bSpin").classList.toggle("on",!!p)}i("bSpin").onclick=()=>h(!p),l.getView().addEventListener("pointerdown",()=>{h(!1),clearTimeout(_),_=setTimeout(()=>h(!0),2e4)}),h(L.get("spin")!=="0"),window.__sample={view:l,E:r,racks:d,useHT:C,loadMs:window.__dcimLoadMs,tick:e=>{E(e),l.validate&&l.validate()}},window.__sampleReady=!0;
+</script>
+<a href="../index.html" style="position:fixed;left:10px;bottom:28px;z-index:20;font:12px 'Malgun Gothic',sans-serif;color:#9FD8FF;background:rgba(6,20,41,.8);padding:3px 10px;border:1px solid #2F5F8F;border-radius:4px;text-decoration:none">← 데모 목록</a>
+</body>
+</html>

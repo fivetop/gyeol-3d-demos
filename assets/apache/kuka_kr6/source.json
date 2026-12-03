@@ -1,0 +1,8 @@
+{
+ "name": "6축 기계팔 (ROS-Industrial kuka_kr6_support, kr6r700sixx 모델)",
+ "repo": "https://github.com/ros-industrial/kuka_experimental (branch melodic-devel)",
+ "got_via": "https://cdn.jsdelivr.net/gh/ros-industrial/kuka_experimental@melodic-devel/ (2026-12-03)",
+ "license": "Apache License 2.0 (같은 폴더 LICENSE). 상업 이용 가능, 출처·라이선스 문구 유지",
+ "files": "base_link·link_1~6 .dae (visual), 관절 위치·축은 kr6r700sixx_macro.xacro",
+ "note": "실제 제품 모양. 고객 화면·자료에서는 제조사 이름·로고를 쓰지 않고 색을 바꿔 '6축 기계팔'로 표시"
+}

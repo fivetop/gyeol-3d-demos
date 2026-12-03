@@ -1,0 +1,11 @@
+{
+ "name": "Fire Alarm",
+ "id": "fire_alarm",
+ "page": "https://polyhaven.com/a/fire_alarm",
+ "authors": [
+  "Slinc"
+ ],
+ "license": "CC0 1.0 (https://polyhaven.com/license)",
+ "file": "fire_alarm_1k.gltf",
+ "bytes": 1949606
+}

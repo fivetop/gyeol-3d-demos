@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gyeol 10-7 샘플 — 건물 에너지 관제 (BEMS)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #06121D; color: #D8F3FF; font: 14px/1.5 'Malgun Gothic', sans-serif; overflow: hidden; }
+  #app { position: fixed; inset: 0; display: grid; grid-template-rows: 58px minmax(0, 1fr); }
+  header { display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid rgba(99,214,255,.25); background: linear-gradient(#0A1E2E, #06121D); }
+  header h1 { font-size: 20px; margin: 0; }
+  .kpi { display: flex; gap: 10px; } .kpi span { padding: 3px 12px; border-radius: 14px; border: 1px solid rgba(99,214,255,.35); font-size: 13px; } .kpi b { font-size: 16px; margin-left: 4px; }
+  #src { font-size: 12px; color: #FFB74D; } #clock { margin-left: auto; font: 18px Consolas, monospace; color: #9FDCFF; }
+  main { display: grid; grid-template-columns: 320px minmax(0, 1fr) 340px; min-height: 0; }
+  .panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; background: rgba(8,24,38,.6); }
+  .card { border: 1px solid rgba(99,214,255,.2); border-radius: 6px; padding: 8px 10px; background: rgba(10,30,46,.7); display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; color: #9FDCFF; font-weight: normal; }
+  .lg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; } .lg i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  canvas { width: 100%; flex: 1; min-height: 0; display: block; }
+  #stage { position: relative; min-width: 0; }
+  #ctl { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; gap: 6px; }
+  #ctl button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid rgba(99,214,255,.4); background: rgba(6,18,29,.8); color: #D8F3FF; border-radius: 3px; cursor: pointer; }
+  #ctl button.on { background: #00897B; border-color: #00897B; }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>건물 에너지 관제 <span style="font-size:13px;color:#7FA9C2">· 업무시설 20층 (가상)</span></h1>
+  <div class="kpi"><span>현재 전력<b id="kP">-</b></span><span>오늘 누적<b id="kD">-</b></span><span style="border-color:#F39237">오늘 최대<b id="kM">-</b></span><span>어제 같은 시각 대비<b id="kY">-</b></span></div>
+  <div id="src">가상 에너지 자료 (시연용)</div>
+  <div id="clock"></div>
+</header>
+<main>
+  <section class="panel">
+    <div class="card"><h2>구역 전력 밀도 (W/㎡)</h2><div class="lg" id="lg"></div></div>
+    <div class="card" style="flex:1"><h2>층별 전력 (kW)</h2><canvas id="cFloor"></canvas></div>
+  </section>
+  <section id="stage"><div id="ctl"><button id="bSpin" class="on">자동 회전</button><button id="bOpen">층 펼치기</button><button id="bFront">정면</button></div></section>
+  <section class="panel">
+    <div class="card"><h2>용도별 전력 (kW)</h2><canvas id="cUse" style="height:170px;flex:none"></canvas></div>
+    <div class="card" style="flex:1"><h2>오늘·어제 전력 (kW, 0~24시)</h2><canvas id="cDay"></canvas></div>
+  </section>
+</main>
+</div>
+<script src="../src/gyeol.js"></script>
+<script src="../src/gyeol-graph.js"></script>
+<script src="../src/gyeol-building.js"></script>
+<script src="../src/gyeol-ops.js"></script>
+<script src="../src/gyeol-live.js"></script>
+<script src="../src/gyeol-chart.js"></script>
+<script type="module">const T=new URLSearchParams(location.search),V=!1,l=e=>document.getElementById(e),N=gyeol.ops,J=gyeol.live,A=gyeol.chart,oe=e=>new Promise((t,o)=>{const a=document.createElement("script");a.src=e,a.onload=t,a.onerror=o,document.head.appendChild(a)});let h,s;{const e=await import("../src/gyeol-3d.js");s=new e.Graph3dView(null,{hud:!1}),s.orbit.maxRadius=1e7,h={Node:gyeol.graph.Node,dm:s.dm(),view:s,setImage:(t,o)=>gyeol.graph.setImage(t,o)}}l("stage").appendChild(s.getView());const G=[["~10","#2D7DD2",10],["10~20","#2EC4B6",20],["20~30","#7BD389",30],["30~40","#E9D758",40],["40~55","#F39237",55],["55~","#E4572E",1e9]],W=e=>G.find(t=>e<t[2])[1];l("lg").innerHTML=G.map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join("");const F=20,u=4e3,M=11e3,b=1e4,v=300,k=6e3,Q=performance.now(),y=(e,t,o,a)=>{const n=new h.Node;return n.s(Object.assign({"3d.movable":!1,"3d.selectable":!1},e)),n.s3(...t),n.p3(...o),a&&n.a(a),h.dm.add(n),n},P=y({"all.color":"#0B1A28"},[16e4,100,12e4],[0,-50,0],{kind:"ground",name:"바닥"});N.on(h,{ground:P,assembly:null,lot:[],city:[],all:[P]},{labels:!1}),s.setOutline&&s.setOutline({color:"#63D6FF",opacity:.35,angle:30}),s.setTheme&&s.setTheme({background:"#06121D",hemi:["#CFE8FF","#3A5068",1.3],sun:["#FFFFFF",.9],fog:null});const r=[],U=[],j=[],X=["사무","사무","회의","사무","사무","휴게","사무","전산"];for(let e=0;e<F;e++){U.push(y({"all.color":"#1C3346"},[4*M+3*v+k+800,250,2*b+v+800],[0,0,0],{f:e})),j.push(y({"all.color":"#33495C"},[k,u-500,2*b+v],[0,0,0],{f:e}));for(let t=0;t<8;t++){const o=t%4,a=t>>2,n=(o-1.5)*(M+v)+(o<2?-k/2:k/2),c=(a-.5)*(b+v),g=e===0?"로비":e>=2&&e<=3&&t===7?"전산":X[(t+e)%8===7?0:t];r.push({n:y({"all.color":"#2EC4B6"},[M,u-900,b],[n,0,c],{f:e,i:t}),f:e,i:t,x:n,z:c,use:g,name:`${e+1}층 ${"ABCDEFGH"[t]}구역`,w:0})}}const z=y({"all.color":"#4A5F70"},[14e3,2500,8e3],[0,0,0]);let x=0;function C(e){const t=u+e*3500;for(let o=0;o<F;o++){const a=400+o*t;U[o].p3(0,a,0),j[o].p3(0,a+u/2-125,0)}r.forEach(o=>o.n.p3(o.x,400+o.f*t+125+(u-900)/2,o.z)),z.p3(0,400+F*t+1250,0)}C(0);const ee={사무:28,회의:18,휴게:12,전산:62,로비:16};function te(e){return e<6?.25:e<9?.25+(e-6)*.25:e<12?1:e<13?.8:e<18?1.05-(e-13)*.02:e<21?.9-(e-18)*.2:.3}function q(e){const t=new Date(e),o=t.getHours()+t.getMinutes()/60,a=e/1e3;return r.map((n,c)=>{const g=Math.abs(Math.sin(c*12.9898)*43758.5453)%1,S=n.use==="전산"?1:te(o);return Math.max(2,ee[n.use]*S*(.75+g*.5)*(1+.12*Math.sin(a/40+c))*(n.f>15?1.12:1))})}const K=M*b/1e6,D=e=>e.reduce((t,o)=>t+o*K,0)/1e3,B=V||T.get("labels")==="0"?null:N.labelLayer(s);function I(e){q(e).forEach((t,o)=>{r[o].w=t,r[o].n.s("all.color",W(t))}),B&&(B.clear(),r.slice().sort((t,o)=>o.w-t.w).filter((t,o,a)=>a.findIndex(n=>n.f===t.f)===o).slice(0,3).forEach(t=>B.add(t.n,`${t.name} · ${Math.round(t.w)} W/㎡`,"#F39237")))}I(Date.now()),s.validate&&s.validate(),window.__bemsLoadMs=+(performance.now()-Q).toFixed(1);const f=new Date;f.setHours(0,0,0,0);const Z=(e,t,o)=>{const a=[];for(let n=e;n<=t;n+=15*6e4)a.push([n-o,+(D(q(n))*(o?.96:1)).toFixed(0)]);return a};let w=Z(f.getTime(),Date.now(),0);const R=Z(f.getTime(),f.getTime()+864e5,0).map(([e,t],o)=>[e,Math.round(t*(.93+.05*Math.sin(o/5)))]);let _=Math.max(...w.map(e=>e[1]));function $(e){const t=D(r.map(i=>i.w));_=Math.max(_,t);const o=w.reduce((i,m)=>i+m[1]*.25,0),a=Math.min(R.length-1,Math.floor((e-f.getTime())/9e5)),n=(t/R[a][1]-1)*100;l("kP").textContent=Math.round(t).toLocaleString()+" kW",l("kD").textContent=Math.round(o).toLocaleString()+" kWh",l("kM").textContent=Math.round(_).toLocaleString()+" kW",l("kY").textContent=(n>=0?"+":"")+n.toFixed(1)+"%";const c=[];for(let i=F-1;i>=0;i--){const m=D(r.filter(d=>d.f===i).map(d=>d.w));c.push({label:`${i+1}층`,value:+m.toFixed(1),color:W(m*1e3/(8*K))})}A.bars(l("cFloor"),c,{min:0,max:50,padL:40});const g=["사무","회의","휴게","전산","로비"],S=["#63D6FF","#7BD389","#E9D758","#E4572E","#B39DDB"];A.bars(l("cUse"),g.map((i,m)=>({label:i,value:+D(r.filter(d=>d.use===i).map(d=>d.w)).toFixed(0),color:S[m]})),{min:0,padL:40}),A.lines(l("cDay"),[{name:"어제",color:"#5C7A90",points:R},{name:"오늘",color:"#63D6FF",points:w}],{from:f.getTime(),span:864e5,unit:"",min:0,max:800,padL:34})}$(Date.now()),setInterval(()=>{const e=Date.now();I(e),e-w[w.length-1][0]>15*6e4&&w.push([e,Math.round(D(r.map(t=>t.w)))]),$(e)},5e3),addEventListener("resize",()=>$(Date.now())),setInterval(()=>{l("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1})},1e3);const O=gyeol.building.fly,H=400+F*u,E={bird:[[0,H*.45,0],[95e3,8e4,125e3]],front:[[0,H*.5,0],[0,H*.5,15e4]],open:[[0,76e3,0],[14e4,135e3,19e4]]};l("bFront").onclick=()=>{L(!1),O(s,...E.front,800)},l("bOpen").onclick=()=>{const e=x,t=x?0:1,o=performance.now();x=t,l("bOpen").classList.toggle("on",!!t),p||O(s,...t?E.open:E.bird,700);const a=()=>{const n=Math.min(1,(performance.now()-o)/700);C(e+(t-e)*n),n<1&&requestAnimationFrame(a)};a()},await O(s,...E.bird,0);let p=null,Y=0;function L(e){p&&(p.stop(),p=null),e&&(p=J.autoRotate(s,4)),l("bSpin").classList.toggle("on",!!p)}l("bSpin").onclick=()=>L(!p),s.getView().addEventListener("pointerdown",()=>{L(!1),clearTimeout(Y),Y=setTimeout(()=>L(!0),2e4)}),L(T.get("spin")!=="0"),T.get("open")==="1"&&(x=1,C(1),l("bOpen").classList.add("on"),await O(s,...E.open,0)),window.__sample={view:s,E:h,zones:r,useHT:V,loadMs:window.__bemsLoadMs,layout:C,tick:e=>{I(e),s.validate&&s.validate()}},window.__sampleReady=!0;
+</script>
+<a href="../index.html" style="position:fixed;left:10px;bottom:28px;z-index:20;font:12px 'Malgun Gothic',sans-serif;color:#9FD8FF;background:rgba(6,20,41,.8);padding:3px 10px;border:1px solid #2F5F8F;border-radius:4px;text-decoration:none">← 데모 목록</a>
+</body>
+</html>

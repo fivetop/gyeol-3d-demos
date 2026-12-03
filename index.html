@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gyeol(결) — 웹 관제 데모 (3D·2D)</title>
+<style>
+  :root { --bg: #061429; --panel: #0A1B33; --line: #1E3A5C; --text: #D8E6F3; --muted: #7F98B8; --accent: #63D6FF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  header { padding: 56px 24px 36px; text-align: center; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #0C2448, var(--bg)); }
+  header h1 { margin: 0 0 10px; font-size: 34px; color: #fff; letter-spacing: -0.5px; } header h1 b { color: var(--accent); }
+  header p { margin: 0 auto; max-width: 720px; color: var(--muted); }
+  .facts { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 22px; font-size: 13px; color: var(--muted); }
+  .facts b { display: block; font-size: 18px; color: #fff; }
+  main { max-width: 1240px; margin: 0 auto; padding: 36px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 22px; }
+  .card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #000; }
+  .body { padding: 14px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .body h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent); }
+  .body ul { margin: 0 0 14px; padding-left: 18px; color: #B9CCE0; font-size: 13.5px; flex: 1; }
+  .open { font-size: 13px; color: #fff; }
+  .sec { max-width: 1240px; margin: 34px auto -14px; padding: 0 24px; font-size: 20px; color: #fff; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Gyeol(결)</b> 웹 관제 데모</h1>
+  <p>공장·도로·위성 지상국·건물·변전소·광산 관제 화면을 같은 엔진(3D·2D)으로 만들었습니다. 브라우저만 있으면 설치 없이 바로 움직여 볼 수 있습니다.</p>
+  <div class="facts"><span><b>9종</b>3D 데모</span><span><b>4종</b>2D 데모</span><span><b>WebGL</b>Three.js 기반</span><span><b>설치 없음</b>브라우저에서 실행</span></div>
+</header>
+<h3 class="sec">3D 관제</h3>
+<main>
+    <a class="card" href="demo/factory-ops.html">
+      <img src="img/factory-ops.png" alt="제철 공장 생산·안전 관제 화면" loading="lazy">
+      <div class="body"><h2>제철 공장 생산·안전 관제</h2><ul><li>고로·열풍로·굴뚝·소결기를 기본 도형으로 조립</li><li>설비 위 실시간 값 표지, 경보 깜빡임</li><li>경보 목록에서 누르면 그 설비로 시점 이동</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/city-highway.html">
+      <img src="img/city-highway.png" alt="도시 고가도로 교통 관제 화면" loading="lazy">
+      <div class="body"><h2>도시 고가도로 교통 관제</h2><ul><li>곡선 고가도로·센서 게이트·가로등</li><li>차량 60대 주행, 게이트 통과 자동 집계</li><li>차량을 누르면 따라가며 속도·차로 표시</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/antenna-ops.html">
+      <img src="img/antenna-ops.png" alt="위성 지상국 안테나 관제 화면" loading="lazy">
+      <div class="body"><h2>위성 지상국 안테나 관제</h2><ul><li>안테나 4기가 위성을 방위·고도로 자동 추적</li><li>추적 빔, 상태 색, 고장·신호 약함 시험</li><li>신호 세기 추이·하늘 지도 2D 그래프</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/robot3d.html">
+      <img src="img/robot3d.png" alt="6축 기계팔 화면" loading="lazy">
+      <div class="body"><h2>6축 기계팔</h2><ul><li>공개 로봇 모델 부품 7개를 관절 6개로 연결</li><li>관절 각도를 자료로 받아 움직임</li><li>밀대로 직접 움직여 보기</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/cc0-models.html">
+      <img src="img/cc0-models.png" alt="무료(CC0) 3D 모델 불러오기 화면" loading="lazy">
+      <div class="body"><h2>무료(CC0) 3D 모델 불러오기</h2><ul><li>glTF 모델 10종을 그대로 불러와 배치</li><li>같은 모델은 자동으로 묶어 그림</li><li>경보 색 덧입히기 시험</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/sample-bems.html">
+      <img src="img/sample-bems.png" alt="건물 에너지 관제 (BEMS) 화면" loading="lazy">
+      <div class="body"><h2>건물 에너지 관제 (BEMS)</h2><ul><li>층별 전력·냉난방·조명 사용량</li><li>설비 상태와 경보를 3D 건물 위에</li><li>3D 관제 화면 구성 샘플</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/rack-ops.html">
+      <img src="img/rack-ops.png" alt="전산실 랙 관제 화면" loading="lazy">
+      <div class="body"><h2>전산실 랙 관제</h2><ul><li>42U 랙: U 눈금·장비 배치</li><li>장비를 앞으로 빼내 상세 보기</li><li>정보창 연결선, 자동 순회</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/sample-dcim.html">
+      <img src="img/sample-dcim.png" alt="전산실 온도 관제 화면" loading="lazy">
+      <div class="body"><h2>전산실 온도 관제</h2><ul><li>랙 여러 대의 온도를 색으로</li><li>과열 랙 경보와 위치 찾기</li><li>3D 관제 화면 구성 샘플</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/sample-city.html">
+      <img src="img/sample-city.png" alt="스마트 시티 에너지 관제 화면" loading="lazy">
+      <div class="body"><h2>스마트 시티 에너지 관제</h2><ul><li>도시 건물 9천여 동을 3D 로</li><li>건물별 전력 사용량 색·상위 건물 빛기둥</li><li>실제 공개 건물 자료(국토교통부 GIS) 사용</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+</main>
+<h3 class="sec">2D 관제 · 대시보드</h3>
+<main>
+    <a class="card" href="demo/substation.html">
+      <img src="img/substation.png" alt="변전소 단선 결선도 화면" loading="lazy">
+      <div class="body"><h2>변전소 단선 결선도</h2><ul><li>500·220·35kV 차단기·단로기 상태 심볼</li><li>사고 트립·신호 복귀, 정전 구간 회색</li><li>조작 전 연동 잠금 확인</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/mine-ops.html">
+      <img src="img/mine-ops.png" alt="구리 광산 선광 운영판 화면" loading="lazy">
+      <div class="body"><h2>구리 광산 선광 운영판</h2><ul><li>파쇄 → 분쇄 → 분급 → 부선 → 탈수 설비 그림</li><li>설비가 멈추면 경보·계통·처리량이 함께 바뀜</li><li>벡터 심볼이라 확대해도 선명</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/line-ops.html">
+      <img src="img/line-ops.png" alt="공장 생산 라인 (데이터 바인딩) 화면" loading="lazy">
+      <div class="body"><h2>공장 생산 라인 (데이터 바인딩)</h2><ul><li>위젯 10개를 자료 규칙으로 연결</li><li>가상 서버 자료 → 화면 자동 갱신, 바인딩 보기</li><li>2D 판 안에 3D 기계팔</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+    <a class="card" href="demo/chart-board.html">
+      <img src="img/chart-board.png" alt="차트 대시보드 화면" loading="lazy">
+      <div class="body"><h2>차트 대시보드</h2><ul><li>기둥·곡선·빗금·원통·흐름·색 막대 6종</li><li>값이 바뀌면 부드럽게 움직임</li><li>마우스를 올리면 값 표시</li></ul><span class="open">열어 보기 →</span></div>
+    </a>
+</main>
+<footer>
+  화면의 값·이름은 모두 시연용 가상 자료입니다. 마우스: 왼쪽 끌기 = 돌리기, 오른쪽 끌기 = 옮기기, 휠 = 확대.<br>
+  외부 3D 모델: Poly Haven (CC0), ROS-Industrial 기계팔 (Apache 2.0), 안테나 모델 NASA (NASA 3D Resources — NASA 와 관계없음). 자세한 내용은 <a href="NOTICE.md">NOTICE.md</a>.<br>
+  결 엔진은 오픈소스가 아니며 압축본만 공개합니다. © 2026 Gyeol authors.
+</footer>
+</body>
+</html>

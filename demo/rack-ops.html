@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Gyeol — 랙 관제 (단일 랙 3D)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04080C; color: #CFEFFF; font: 13px/1.5 'Malgun Gothic', sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  /* 화면 테두리 (관제 화면 틀) */
+  #frame { position: fixed; inset: 0; pointer-events: none; z-index: 3;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.75) 100%); }
+  #frame::before, #frame::after { content: ''; position: absolute; top: 46px; bottom: 40px; width: 14px; border: 1px solid rgba(63,224,255,.35); }
+  #frame::before { left: 8px; border-right: none; border-radius: 8px 0 0 8px; }
+  #frame::after { right: 8px; border-left: none; border-radius: 0 8px 8px 0; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 28px;
+    background: linear-gradient(rgba(6,20,30,.95), rgba(6,20,30,0)); }
+  header h1 { margin: 0; padding: 4px 48px 6px; font-size: 18px; letter-spacing: 3px; color: #E8FBFF;
+    border-bottom: 2px solid #3FE0FF; clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%); background: rgba(20,60,80,.55); }
+  header .side { font: 13px Consolas, monospace; color: #8FD8F0; width: 220px; }
+  header .side.r { text-align: right; }
+  nav { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 5; display: flex; gap: 2px; }
+  nav span { padding: 4px 16px; font-size: 12px; color: #6E9CB0; border-top: 1px solid rgba(63,224,255,.25); background: rgba(6,20,30,.7); }
+  nav span.on { color: #04131C; background: #3FE0FF; font-weight: bold; }
+  #tools { position: fixed; right: 30px; top: 56px; z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+  #tools button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid rgba(63,224,255,.45); background: rgba(6,20,30,.8); color: #CFEFFF; border-radius: 3px; cursor: pointer; }
+  #tools button.on { background: #00838F; border-color: #3FE0FF; }
+  .card { position: fixed; z-index: 5; width: 270px; border: 1px solid rgba(63,224,255,.35); background: linear-gradient(rgba(10,32,46,.88), rgba(6,18,28,.88)); border-radius: 4px; }
+  .card h2 { margin: 0; padding: 5px 10px; font-size: 13px; color: #3FE0FF; border-bottom: 1px solid rgba(63,224,255,.25); background: rgba(63,224,255,.08); }
+  .card .b { padding: 6px 10px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgba(63,224,255,.08); }
+  .row .v { font-family: Consolas, monospace; color: #E8FBFF; text-align: right; }
+  .sub { margin: 6px 0 2px; color: #8FD8F0; font-size: 12px; }
+  #info { left: 34px; top: 60px; }
+  #sum { right: 30px; top: 170px; }
+  #list { right: 30px; top: 330px; bottom: 50px; display: flex; flex-direction: column; }
+  #list .b { overflow: auto; flex: 1; padding: 4px 6px; }
+  #list .it { display: flex; gap: 6px; padding: 2px 4px; cursor: pointer; border-radius: 2px; font-size: 12px; }
+  #list .it:hover { background: rgba(63,224,255,.12); }
+  #list .it.sel { background: rgba(63,224,255,.25); }
+  #list .it .u { width: 46px; font-family: Consolas, monospace; color: #8FD8F0; }
+  .bad { color: #FF6B5A !important; }
+  #lead { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  #note { position: fixed; left: 34px; bottom: 10px; z-index: 5; font-size: 11px; color: #5E8799; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="frame"></div>
+<svg id="lead"><polyline id="leadLine" fill="none" stroke="#3FE0FF" stroke-width="1.2" points=""/><circle id="leadDot" r="4" fill="#3FE0FF"/></svg>
+<header><div class="side" id="clock"></div><h1>결 · 랙 관제</h1><div class="side r">전산실 B-02 · 랙 R-07 (가상)</div></header>
+<div id="tools"><button id="bSpin" class="on">자동 회전</button><button id="bTour" class="on">자동 순회</button><button id="bEye">원래 시점</button></div>
+<div class="card" id="info"><h2>장비 정보</h2><div class="b" id="infoB">(장비를 클릭하세요)</div></div>
+<div class="card" id="sum"><h2>랙 요약</h2><div class="b" id="sumB"></div></div>
+<div class="card" id="list"><h2>실장 장비 (위 → 아래)</h2><div class="b" id="listB"></div></div>
+<nav><span>자산</span><span>용량</span><span>전력</span><span>온도</span><span class="on">랙</span><span>경보</span><span>배선</span></nav>
+<div id="note">가상 자료 (시연용) · 랙 모델은 기존 관제 앱 자산 · 끌기: 회전 · 휠: 확대</div>
+<script src="../src/gyeol.js"></script>
+<script src="../src/gyeol-graph.js"></script>
+<script src="../src/gyeol-building.js"></script>
+<script src="../src/gyeol-live.js"></script>
+<script src="../demo/rack3d-common.js"></script>
+<script type="module">const u=e=>document.getElementById(e),$=window.Rack3dScene,D=gyeol.live,C=gyeol.building.fly,B=await import("../src/gyeol-3d.js"),n=new B.Graph3dView(null,{hud:!1,grid:!1}),p={Node:gyeol.graph.Node,dm:n.dm(),view:n,setImage:(e,a)=>gyeol.graph.setImage(e,a),loadObj:B.loadObj};u("stage").appendChild(n.getView()),n.setTheme&&n.setTheme({background:"#04080C",hemi:["#BFEFFF","#081620",1.2],sun:["#FFFFFF",.8],fog:["#04080C",6e3,14e3]}),$.registerImages(p),await $.loadModels(p);const b=42,G=$.U,z=b*22.225,K=[[0,1,41],[0,1,40],[2,1,39],[0,1,37],[2,1,36],[1,2,33],[1,2,31],[1,2,29],[3,1,27],[0,1,25],[0,1,24],[2,1,23],[1,2,20],[1,2,18],[1,2,16],[1,4,11],[1,4,7],[1,2,4],[3,1,2]],L={},Y=K.map(([e,a,t])=>{const s=$.KINDS[e].name;return L[s]=(L[s]||0)+1,{kind:e,uHeight:a,positionU:t,name:s+"-"+String(L[s]).padStart(2,"0")}}),i=$.buildRack(p,0,0,b,Y,{tag:"rack",name:"R-07",ledMax:24});i.devices.forEach((e,a)=>{e.s({"wf.color":"#3FE0FF","wf.width":2});const t=(a*37+11)%100;e.a({ip:`10.20.7.${11+a}`,temp:+(24+t%13*.7).toFixed(1),power:Math.round((e.a("kind")==="Server"?260:60)*e.a("u_height")*(.7+t%7*.05)),portUsed:Math.round(e.a("total_port")*(.4+t%6*.1)),alarm:a===13?"팬 회전 이상":null}),e._baseZ=e.p3()[2]});function Z(){const e=document.createElement("canvas"),a=48*b;e.width=160,e.height=a;const t=e.getContext("2d"),s=t.createLinearGradient(0,0,160,0);s.addColorStop(0,"rgba(63,224,255,.05)"),s.addColorStop(1,"rgba(63,224,255,.22)"),t.fillStyle=s,t.fillRect(0,0,160,a),t.fillStyle="#3FE0FF",t.fillRect(150,0,6,a),t.font="bold 26px Consolas, monospace",t.textAlign="right",t.textBaseline="middle";for(let o=1;o<=b;o++){const l=a-o*48;t.fillStyle="rgba(63,224,255,.9)",t.fillRect(118,l,32,2),t.fillRect(132,l+24,18,1),o%2===0&&(t.fillStyle="#CFF6FF",t.fillText(String(o),108,l+24))}return e}p.setImage("ruler",Z());const I=new p.Node;I.s({"front.image":"ruler","all.color":"#0A3040","all.transparent":!0,"all.opacity":.95,"3d.movable":!1,"3d.selectable":!1}),I.s3(160,b*G,4),I.p3(-420,0,300),p.dm.add(I);const O=-z-200;function J(){const e=document.createElement("canvas"),a=2048;e.width=e.height=a;const t=e.getContext("2d"),s=a/2;t.fillStyle="#030609",t.fillRect(0,0,a,a),t.translate(s,s);const o=t.createRadialGradient(0,0,100,0,0,s);return o.addColorStop(0,"rgba(63,224,255,.22)"),o.addColorStop(.45,"rgba(63,224,255,.05)"),o.addColorStop(1,"rgba(63,224,255,0)"),t.fillStyle=o,t.beginPath(),t.arc(0,0,s,0,Math.PI*2),t.fill(),[[[380,3,.9],[420,22,.25],[470,4,.8],[500,1,.5]],[[200,6,1],[232,2,.7],[300,14,.35],[330,2,.8]]].forEach((f,d)=>{const g=d?1:2;f.forEach(([m,F,h],v)=>{t.strokeStyle=`rgba(63,224,255,${h})`,t.lineWidth=F*g*.8;const R=3+(v+d)%3*2;for(let A=0;A<R;A++){const _=A/R*Math.PI*2+d*.7;t.beginPath(),t.arc(0,0,m*g,_,_+Math.PI*2/R*(v%2?.92:.6)),t.stroke()}});for(let m=0;m<72;m++){const F=m/72*Math.PI*2,h=(d?262:448)*g;t.fillStyle="rgba(63,224,255,.7)",t.save(),t.rotate(F),t.fillRect(h-3,-3,m%6?6:18,6),t.restore()}}),e}p.setImage("ring",J());const S=new p.Node;S.s({shape3d:"cylinder","shape3d.color":"#0B2430","3d.movable":!1,"3d.selectable":!1}),S.s3(1300,60,1300),S.p3(0,O-30,0),p.dm.add(S);const y=new p.Node;y.s({"top.image":"ring","all.color":"#030609","3d.movable":!1,"3d.selectable":!1}),y.s3(5200,1,5200),y.p3(0,O-70,0),p.dm.add(y),n.setOutline&&n.setOutline({color:"#3FE0FF",opacity:.55,filter:e=>e===i.rack||i.devices.includes(e)||e===S});let U=0,c=null;setInterval(()=>{U++,i.blades.forEach(e=>e.setRotation3d(0,Math.PI,Math.PI/18*U))},100);const T=i.devices.filter(e=>e.a("alarm"));(function e(a){y.setRotationY(a/9e3);const t=Math.floor(a/500)%2===0;T.forEach(s=>{s!==c&&s.s("all.blend",t?"#FF5A3C":null)}),requestAnimationFrame(e)})(0);const P=new Map;function N(e,a){const t=e.p3()[2],s=e._baseZ+a,o=performance.now();P.set(e,!0),function l(){if(!P.has(e))return;const f=Math.min(1,(performance.now()-o)/350),d=1-(1-f)**3,g=e.p3();e.p3(g[0],g[1],t+(s-t)*d),f<1?requestAnimationFrame(l):P.delete(e)}()}const r=(e,a,t)=>`<div class="row"><span>${e}</span><span class="v${t?" bad":""}">${a}</span></div>`;function Q(e){if(!e){u("infoB").innerHTML="(장비를 클릭하세요)";return}const a=i.devices.indexOf(e),t=i.devices[(a+i.devices.length-1)%i.devices.length],s=i.devices[(a+1)%i.devices.length],o=e.a("position_u"),l=o+e.a("u_height")-1;u("infoB").innerHTML=r("이름",e.a("name"))+r("종류",e.a("kind"))+r("위치",o===l?`U${o}`:`U${o}~U${l}`)+r("IP",e.a("ip"))+r("포트 사용",`${e.a("portUsed")} / ${e.a("total_port")}`)+r("온도",e.a("temp")+"℃",e.a("temp")>=31)+r("전력",e.a("power")+" W")+r("상태",e.a("alarm")||"정상",!!e.a("alarm"))+'<div class="sub">▸ 상단 연결</div>'+r("대상",t.a("name"))+r("포트",`port${a*5%24+1} → port${a*3%24+1}`)+'<div class="sub">▸ 하단 연결</div>'+r("대상",s.a("name"))+r("포트",`port${a*7%24+1} → port${a*11%24+1}`)}function X(e){e!==c&&(c&&(N(c,0),c.s("all.blend",null)),c=e&&i.devices.includes(e)?e:null,c&&(N(c,240),c.s("all.blend","#7FEFFF")),Q(c),document.querySelectorAll("#list .it").forEach(a=>a.classList.toggle("sel",+a.dataset.i===i.devices.indexOf(c))),n.iv())}const M=n.sm();M.ms(()=>{const e=M.ld();e!==c&&X(e)});const E=e=>{e?M.ss(e):M.cs()};function ee(e,a,t){const s=n.camera;s.updateMatrixWorld();const o=s.matrixWorldInverse.elements,l=s.projectionMatrix.elements,f=o[0]*e+o[4]*a+o[8]*t+o[12],d=o[1]*e+o[5]*a+o[9]*t+o[13],g=o[2]*e+o[6]*a+o[10]*t+o[14],m=l[0]*f+l[4]*d+l[8]*g+l[12],F=l[1]*f+l[5]*d+l[9]*g+l[13],h=l[3]*f+l[7]*d+l[11]*g+l[15];if(h<=0)return null;const v=n.getView().getBoundingClientRect();return[v.left+(m/h*.5+.5)*v.width,v.top+(1-(F/h*.5+.5))*v.height]}function te(){const e=u("leadLine"),a=u("leadDot"),t=c&&(()=>{const f=c.p3(),d=c.s3();return ee(f[0]-d[0]/2+40,f[1]+d[1]/2-8,f[2]+d[2]/2)})();if(!t){e.setAttribute("points",""),a.setAttribute("r",0);return}const s=u("info").getBoundingClientRect(),o=[s.right,s.top+40],l=[o[0]+30,o[1]];e.setAttribute("points",`${o[0]},${o[1]} ${l[0]},${l[1]} ${t[0]},${t[1]}`),a.setAttribute("cx",t[0]),a.setAttribute("cy",t[1]),a.setAttribute("r",4)}n.onRender(te);function ae(){const e=i.devices.reduce((s,o)=>s+o.a("u_height"),0),a=i.devices.reduce((s,o)=>s+o.a("power"),0),t=i.devices.reduce((s,o)=>s+o.a("temp"),0)/i.devices.length;u("sumB").innerHTML=r("U 사용",`${e} / ${b} (${Math.round(e/b*100)}%)`)+r("장비",i.devices.length+"대")+r("전력 합계",(a/1e3).toFixed(2)+" kW")+r("평균 온도",t.toFixed(1)+"℃")+r("경보",T.length+"건",T.length>0),u("listB").innerHTML=i.devices.map((s,o)=>`<div class="it" data-i="${o}"><span class="u">U${s.a("position_u")}</span><span class="${s.a("alarm")?"bad":""}">${s.a("name")}</span></div>`).join(""),document.querySelectorAll("#list .it").forEach(s=>s.onclick=()=>{W(),E(i.devices[+s.dataset.i])})}ae();const H=[[0,-150,0],[1900,700,3300]];await C(n,[0,300,0],[0,300,1700],0);let w=null,j=0,V=!0,q=0;function k(e){w&&(w.stop(),w=null),e&&(w=D.autoRotate(n,3)),u("bSpin").classList.toggle("on",!!w)}function x(e){V=e,clearInterval(j),u("bTour").classList.toggle("on",e),e&&(j=setInterval(()=>{const a=(i.devices.indexOf(c)+1)%i.devices.length;E(i.devices[a])},4e3))}function W(){x(!1),k(!1),clearTimeout(q),q=setTimeout(()=>{x(!0),k(!0)},3e4)}u("bSpin").onclick=()=>k(!w),u("bTour").onclick=()=>x(!V),u("bEye").onclick=()=>{k(!1),C(n,...H,900)},n.getView().addEventListener("pointerdown",W),setInterval(()=>{u("clock").textContent=new Date().toLocaleString("ko-KR",{hour12:!1})},1e3),await C(n,...H,2200),E(i.devices[5]),k(!0),x(!0),window.__rackOps={view:n,E:p,R:i,select:E};
+</script>
+<a href="../index.html" style="position:fixed;left:10px;bottom:28px;z-index:20;font:12px 'Malgun Gothic',sans-serif;color:#9FD8FF;background:rgba(6,20,41,.8);padding:3px 10px;border:1px solid #2F5F8F;border-radius:4px;text-decoration:none">← 데모 목록</a>
+</body>
+</html>
