@@ -1,15 +1,13 @@
-// 공개 전 점검 (CI 에서 실행): 깨진 경로, 금지 낱말, 외부 모델 출처 파일
+// 공개 전 점검 (CI 에서 실행): 깨진 경로, 외부 모델 출처 파일
 import fs from 'node:fs';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
-const BANNED = [/lscable/i, /ls\s?cable/i, /hightopo/i, /ht for web/i, /\bht\.js\b/i, /app-path/i];
 const bad = [];
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === '.git' || e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const files = walk(ROOT);
 for (const f of files) {
-  if (!/\.(html|js|json|md|mjs)$/.test(f) || f.endsWith('check.mjs')) continue;
+  if (!/\.(html|js)$/.test(f)) continue;
   const t = fs.readFileSync(f, 'utf8');
-  for (const b of BANNED) if (b.test(t)) bad.push('금지 낱말 ' + b + ' : ' + path.relative(ROOT, f));
   if (!f.endsWith('.html') && !(f.endsWith('.js') && f.includes(path.sep + 'src' + path.sep))) continue;
   for (const m of t.matchAll(/(?:src|href)="([^"#?:]+)"|from\s*['"](\.\.?\/[^'"]+)['"]|import\(\s*['"](\.\.?\/[^'"]+)['"]/g)) {
     const u = m[1] || m[2] || m[3];

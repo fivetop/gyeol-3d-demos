@@ -1,6 +1,6 @@
 # 국산 엔진 결(Gyeol) 웹 3D 관제 데모
 
-브라우저에서 바로 움직여 보는 3D 관제 화면 12종입니다. 화면의 값·이름은 모두 시연용 가상 자료입니다.
+브라우저에서 바로 움직여 보는 3D 관제 화면 15종입니다. 화면의 값·이름은 모두 시연용 가상 자료입니다.
 
 | 데모 | 파일 |
 |---|---|
@@ -16,6 +16,9 @@
 | 스마트 시티 에너지 관제 (여의도·국회의사당) | [demo/sample-city.html](demo/sample-city.html) |
 | 변전소 단선 결선도 | [demo/substation.html](demo/substation.html) |
 | 구리 광산 선광 운영판 | [demo/mine-ops.html](demo/mine-ops.html) |
+| 이족 보행 로봇 관제 | [demo/biped-ops.html](demo/biped-ops.html) |
+| 로봇 관제 (운영·진단 보기) | [demo/robot-fleet.html](demo/robot-fleet.html) |
+| 로봇 관제 (운영 보기 2D·3D 전환) | [demo/robot-fleet-3d.html](demo/robot-fleet-3d.html) |
 
 ## 보는 법
 
@@ -24,7 +27,7 @@
 
 ## CI/CD (.github/workflows/pages.yml)
 
-1. 점검: `node tools/check.mjs` — HTML 이 가리키는 파일이 모두 있는지, 금지 낱말이 없는지, 외부 모델 폴더에 출처 파일이 있는지
+1. 점검: `node tools/check.mjs` — HTML 이 가리키는 파일이 모두 있는지, 외부 모델 폴더에 출처 파일이 있는지
 2. 배포: 점검을 통과하면 GitHub Pages 로 올림
 
 ## 라이선스
