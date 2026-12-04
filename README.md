@@ -4,6 +4,7 @@
 
 | 데모 | 파일 |
 |---|---|
+| 로봇 관제 (운영·진단 보기) | [demo/robot-fleet.html](demo/robot-fleet.html) |
 | 국회의사당 통합 관제 월보드 | [demo/wallboard.html](demo/wallboard.html) |
 | 국회의사당 장비 2,000개 관제 월보드 | [demo/wallboard2.html](demo/wallboard2.html) |
 | 제철 공장 생산·안전 관제 | [demo/factory-ops.html](demo/factory-ops.html) |
@@ -17,7 +18,6 @@
 | 변전소 단선 결선도 | [demo/substation.html](demo/substation.html) |
 | 구리 광산 선광 운영판 | [demo/mine-ops.html](demo/mine-ops.html) |
 | 이족 보행 로봇 관제 | [demo/biped-ops.html](demo/biped-ops.html) |
-| 로봇 관제 (운영·진단 보기) | [demo/robot-fleet.html](demo/robot-fleet.html) |
 | 로봇 관제 (운영 보기 2D·3D 전환) | [demo/robot-fleet-3d.html](demo/robot-fleet-3d.html) |
 
 ## 보는 법
